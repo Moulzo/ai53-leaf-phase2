@@ -7,25 +7,42 @@ At each milestone, copy the observed results under **Checkpoint**, then answer t
 
 ### Checkpoint 1 · Evidence
 
-- GitHub repository URL:
-- Expected model version:
-- Three class labels:
-- First pushed commit SHA:
+- GitHub repository URL: https://github.com/Moulzo/ai53-leaf-phase2
+- Expected model version: `phase1-reference-v1`
+- Three class labels: `angular_leaf_spot`, `bean_rust`, `healthy`
+- First pushed commit SHA: `cf0b9c80f6e7c6d8637ccca9c646907d14e49054`
 
 ### Question 1 · Explanation
 
 Answer:
+The model version identifies the trained model supplied with the project. It allows us to check that the correct model is being used by the API.
+
+The Git SHA identifies an exact snapshot of the project, including its source code, configuration and supplied model. It allows us to trace which version of the project was used.
+
 
 ## Milestone 2 · Serve predictions with FastAPI
 
 ### Checkpoint 2 · Evidence
 
-- Final API test count after TODO 1:
+- Final API test count after TODO 1: `7 passed in 9.03s`
 - Browser prediction JSON for `data/current/leaf-01.jpg` (`UNAVAILABLE` and the error shown if the page gives no prediction):
+
+```json
+{
+  "label": "angular_leaf_spot",
+  "confidence": 0.5016346573829651,
+  "model_version": "phase1-reference-v1"
+}
+```
 
 ### Question 2 · Explanation
 
 Answer:
+The `/health` endpoint checks whether the API is running and responding.
+
+The `/ready` endpoint also checks whether the model has been successfully loaded and is available for predictions. It returns the loaded model version.
+
+The model version is included in the prediction response to identify which model produced the result. This helps with traceability and makes it possible to detect incorrect deployments.
 
 ## Milestone 3 · Run tests and build in GitHub Actions
 
