@@ -106,13 +106,50 @@ I would first check the deployed commit SHA, the model artifact and its version.
 
 Fill each row from its own `summary.json`. Use the file from the CURRENT report for the first row and the file from the SHIFTED report for the second. In both files, `current_mean` is the mean brightness of the batch you checked. Use the exact `score` (p-value) and `threshold` (cutoff). Enter `DRIFT` when `drift_detected` is true and `NO DRIFT` when it is false.
 
-| Batch | Reference mean (`reference_mean`) | Batch mean (`current_mean`) | Method | Score | Threshold | Result (`DRIFT` or `NO DRIFT`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| `CURRENT` | | | | | | |
-| `SHIFTED` | | | | | | |
+| Batch | Reference mean (`reference_mean`) | Batch mean (`current_mean`) | Method | Score | Threshold | Result |
+|---|---:|---:|---|---:|---:|---|
+| `CURRENT` | 0.4724440528104574 | 0.47574189751633994 | K-S p_value | 0.8079631540901643 | 0.05 | NO DRIFT |
+| `SHIFTED` | 0.4724440528104574 | 0.16466240836601304 | K-S p_value | 1.6911233892144742e-17 | 0.05 | DRIFT |
 
-- Final full test count:
+- Final full test count: `9 passed in 22.06s`
+
+Both comparisons used 30 reference images and 30 batch images.
+
+The HTML and JSON reports were successfully generated in `reports/current/` and `reports/shifted/`.
 
 ### Question 5 · Explanation
 
-Answer:
+Answer:s
+The CURRENT batch has a p-value of approximately 0.808, which is higher than the threshold of 0.05. Therefore, no statistically significant brightness drift was detected.
+
+The SHIFTED batch has a p-value of approximately 1.69e-17, which is much lower than the threshold. Therefore, brightness drift was detected.
+
+In a real application, this change could be caused by poor lighting conditions, different camera settings or images taken at different times of the day.
+
+Ground-truth labels are needed to measure accuracy because the predicted classes must be compared with the actual classes. Data drift alone does not prove that the model's accuracy has decreased.
+
+### Team decision
+
+**CURRENT — MONITOR**
+
+No significant brightness drift was detected. I would continue monitoring incoming images and repeat the comparison regularly.
+
+**SHIFTED — REPAIR**
+
+A significant brightness drift was detected. I would first investigate the image acquisition conditions and correct the lighting problem. After the correction, I would run the drift analysis again.
+
+Retraining is not immediately necessary because the problem may come from the image acquisition process rather than the model itself.
+
+### Model replacement or retraining
+
+If accuracy remains lower after repairing the image acquisition process, I would evaluate both model versions on recent labeled images.
+
+If the alternative model provides better performance, switching versions could be a suitable solution. If neither model performs well, retraining with representative labeled data may be necessary.
+
+Before approving a new deployment, I would verify the commit SHA, model version, API tests, smoke test results and model performance in staging.
+
+## Conclusion
+
+In this lab, I deployed an ONNX image classification model through a FastAPI service, automated API testing and Docker builds using GitHub Actions, verified a staging release and implemented input data monitoring with Evidently.
+
+The project demonstrated how model serving, continuous integration, deployment verification and data monitoring are connected in an MLOps workflow.
