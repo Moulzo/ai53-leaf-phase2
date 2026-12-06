@@ -48,37 +48,57 @@ The model version is included in the prediction response to identify which model
 
 ### Checkpoint 3 · Evidence
 
-- Local branch:
-- Local commit SHA:
-- Local API test count:
-- Actions run source (`main`, `PULL REQUEST` or `UNAVAILABLE`):
-- Actions run URL:
-- `tests` job status:
-- `docker-build` job status:
+- Local branch: main
+- Local commit SHA: 319c588ae4bcd36b92d1ca56f366d3fd6caf2b48
+- Local API test count: 7 passed in 8.64s
+- Actions run source (`main`, `PULL REQUEST` or `UNAVAILABLE`): main
+- Actions run URL: https://github.com/Moulzo/ai53-leaf-phase2/actions/runs/47661291791
+- `tests` job status: PASS
+- `docker-build` job status: PASS
 - Container smoke result or first failed CI step:
+```text
+PASS GET /ready (model_version=phase1-reference-v1)
+PASS GET /health
+PASS POST /predict (label=angular_leaf_spot, model_version=phase1-reference-v1)
+```
 
 For the two job statuses, use `PASS`, `FAIL`, `PENDING`, `SKIPPED`, `CANCELLED` or `UNAVAILABLE`. Use `SKIPPED` when Actions shows that a job was skipped. Use `UNAVAILABLE` for missing CI evidence.
 
 ### Question 3 · Explanation
 
 Answer:
+The needs: tests instruction ensures that the Docker build job only runs after the API tests have passed successfully.
+
+Checking the workflow on main after merging the pull request ensures that the final merged commit has been tested. This is important because this commit will be used for deployment.
 
 ## Milestone 4 · Verify a staging release
 
 ### Checkpoint 4 · Evidence
 
-- Mode (`RENDER` or `LOCAL`):
-- Target URL:
-- Tested commit SHA:
-- Expected model version from Checkpoint 1:
-- Observed model version from `/ready` (`UNAVAILABLE` if it returned none):
-- Smoke check result (`PASS` or `FAIL`):
-- First error, if any:
-- Earlier Render attempt, if switching to local (URL if available and reason for switching):
+- Mode (`RENDER` or `LOCAL`): LOCAL
+- Target URL: http://127.0.0.1:8000
+- Tested commit SHA: 319c588ae4bcd36b92d1ca56f366d3fd6caf2b48
+- Expected model version from Checkpoint 1: phase1-reference-v1
+- Observed model version from `/ready` (`UNAVAILABLE` if it returned none): phase1-reference-v1
+- Smoke check result (`PASS` or `FAIL`): PASS
+- First error, if any: None
+- Earlier Render attempt, if switching to local (URL if available and reason for switching): Not applicable. Local staging was selected directly.
+- Smoke test output:
+
+```text
+PASS GET /ready (model_version=phase1-reference-v1)
+PASS GET /health
+PASS POST /predict (label=angular_leaf_spot, model_version=phase1-reference-v1)
+```
 
 ### Question 4 · Explanation
 
 Answer:
+No, I would not approve the deployment.
+
+Even if /health returns HTTP 200, an unexpected model version means that the service may be using the wrong model.
+
+I would first check the deployed commit SHA, the model artifact and its version. I would then correct the deployment and run the smoke test again before approving the release.
 
 ## Milestone 5 · Compare input distributions
 
